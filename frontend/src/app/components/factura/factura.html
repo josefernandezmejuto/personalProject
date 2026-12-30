@@ -49,7 +49,21 @@
 
       <!-- Sección Añadir Ítems -->
       <div class="pt-3 mb-3" style="border-top: 1px dashed #cccccc">
-        <h5 class="section-subtitle mb-3"><i class="bi bi-cart-plus me-1"></i> Añadir Ítems</h5>
+        <h5 class="section-subtitle mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <span><i class="bi bi-cart-plus me-1"></i> Añadir Ítems</span>
+          <label
+            class="form-check-label user-select-none d-flex align-items-center gap-2 m-0 cursor-pointer fs-6"
+            [class.text-warning-dark]="servicioUrgente"
+          >
+            <input
+              type="checkbox"
+              [checked]="servicioUrgente"
+              (change)="alCambiarServicioUrgente($event)"
+              class="form-check-input mt-0"
+            />
+            <i class="bi bi-lightning-charge-fill"></i> Servicio Urgente
+          </label>
+        </h5>
 
         <div class="row g-2 align-items-end mb-3">
           <!-- 1. Desplegable de Artículo con #articuloSelect -->
@@ -74,9 +88,9 @@
                   a.codigo +
                   ' - ' +
                   a.descripcion +
-                  ' ($' +
-                  (a.precioUnitario | number: '1.2-2') +
-                  ')'
+                  (obtenerPrecioArticulo(a) === null
+                    ? ' (Sin tarifa)'
+                    : ' ($' + (obtenerPrecioArticulo(a) | number: '1.2-2') + ')')
                 "
               ></option>
             </datalist>
@@ -147,11 +161,12 @@
               <th style="width: 80px">Cant.</th>
               <th style="width: 80px">Desc.</th>
               <th style="width: 120px">Subtotal</th>
-              <th style="width: 80px; text-align: center">Acción</th>
+              <th style="width: 150px; text-align: center">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of detallesActuales; let i = index">
+            <ng-container *ngFor="let item of detallesActuales; let i = index; trackBy: identificarLinea">
+            <tr>
               <td>
                 <strong>{{ item.articulo.codigo }}</strong>
               </td>
@@ -163,15 +178,88 @@
                 <strong>${{ item.subtotal | number: '1.2-2' }}</strong>
               </td>
               <td style="text-align: center">
+                <div class="d-flex align-items-center justify-content-center gap-1 flex-wrap">
+                <button
+                  type="button"
+                  (click)="abrirServiciosEspeciales(item.lineaId)"
+                  [attr.aria-expanded]="lineaServiciosId === item.lineaId"
+                  [attr.aria-controls]="'servicios-linea-' + item.lineaId"
+                  class="btn btn-outline-primary btn-sm px-2 py-0"
+                  title="Servicios especiales de esta línea"
+                >
+                  <i class="bi bi-scissors me-1"></i> Servicios<span *ngIf="item.serviciosEspeciales.length"> ({{ item.serviciosEspeciales.length }})</span>
+                </button>
                 <button
                   type="button"
                   (click)="eliminarDetalle(i)"
+                  title="Eliminar artículo y sus servicios"
+                  aria-label="Eliminar artículo y sus servicios"
                   class="btn btn-danger btn-sm px-2 py-0"
                 >
                   <i class="bi bi-x-lg"></i>
                 </button>
+                </div>
               </td>
             </tr>
+
+            <!-- Servicios especiales: filas dependientes de este artículo -->
+            <tr *ngFor="let servicio of item.serviciosEspeciales; let j = index" class="fila-servicio-especial">
+              <td class="ps-4 text-muted"><i class="bi bi-arrow-return-right me-1"></i>{{ servicio.servicio.codigo }}</td>
+              <td>
+                <small class="text-primary d-block">Servicio especial · Línea {{ i + 1 }}</small>
+                {{ servicio.servicio.descripcion }}
+              </td>
+              <td>${{ servicio.precioUnitario | number: '1.2-2' }}</td>
+              <td>{{ servicio.cantidad }}</td>
+              <td>—</td>
+              <td><strong>${{ servicio.subtotal | number: '1.2-2' }}</strong></td>
+              <td class="text-center">
+                <button type="button" (click)="eliminarServicioEspecial(item.lineaId, j)"
+                  class="btn btn-outline-danger btn-sm px-2 py-0" aria-label="Eliminar servicio especial" title="Eliminar servicio especial">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Selector inline: solo se abre para la línea elegida -->
+            <tr *ngIf="lineaServiciosId === item.lineaId" [id]="'servicios-linea-' + item.lineaId">
+              <td colspan="7" class="p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <strong><i class="bi bi-scissors me-1"></i> Servicios especiales para {{ item.articulo.descripcion }} (línea {{ i + 1 }})</strong>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cerrarServiciosEspeciales()">Cerrar</button>
+                </div>
+                <div *ngIf="cargandoServicios" class="text-muted small">Cargando servicios...</div>
+                <div *ngIf="errorServicios" class="text-danger small">
+                  No se pudo cargar el catálogo.
+                  <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="cargarServiciosEspeciales()">Reintentar</button>
+                </div>
+                <div *ngIf="!cargandoServicios && !errorServicios && listaServiciosEspeciales.length === 0" class="text-muted small">
+                  No hay servicios especiales activos.
+                </div>
+                <div *ngIf="!cargandoServicios && !errorServicios && listaServiciosEspeciales.length > 0" class="row g-2 align-items-end">
+                  <div class="col-md-7">
+                    <label class="form-label mb-1" for="servicio-especial-select">Servicio *</label>
+                    <select id="servicio-especial-select" class="form-select" [(ngModel)]="servicioSeleccionadoId" [ngModelOptions]="{ standalone: true }">
+                      <option [ngValue]="null">Seleccione un servicio...</option>
+                      <option *ngFor="let s of listaServiciosEspeciales" [ngValue]="s.id" [disabled]="obtenerPrecioServicio(s) === null">
+                        {{ s.codigo }} - {{ s.descripcion }}{{ obtenerPrecioServicio(s) === null ? ' (Sin tarifa)' : ' ($' + (obtenerPrecioServicio(s) | number: '1.2-2') + ')' }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label mb-1" for="cantidad-servicio-especial">Cantidad *</label>
+                    <input id="cantidad-servicio-especial" type="number" min="1" step="1" class="form-control" [(ngModel)]="cantidadServicio" [ngModelOptions]="{ standalone: true }" />
+                  </div>
+                  <div class="col-md-3">
+                    <button type="button" class="btn btn-info text-white w-100 fw-bold" [disabled]="servicioSeleccionadoId === null" (click)="agregarServicioEspecial(item.lineaId)">
+                      <i class="bi bi-plus-lg me-1"></i> Agregar servicio
+                    </button>
+                  </div>
+                </div>
+                <small class="text-muted d-block mt-2">{{ servicioUrgente ? 'Tarifa urgente' : 'Tarifa normal' }}. Para distinguir prendas iguales, agréguelas como líneas separadas. La cantidad corresponde a las intervenciones del servicio.</small>
+              </td>
+            </tr>
+            </ng-container>
             <tr *ngIf="detallesActuales.length === 0">
               <td colspan="7" class="text-center text-muted py-3">
                 No hay artículos agregados a la factura.
@@ -188,6 +276,11 @@
           <div class="d-flex justify-content-between mb-2">
             <span>Subtotal:</span>
             <strong>${{ subtotal | number: '1.2-2' }}</strong>
+          </div>
+
+          <div *ngIf="tieneServiciosEspeciales" class="d-flex justify-content-between mb-2 small text-primary">
+            <span>Incluye servicios especiales:</span>
+            <strong>${{ subtotalServicios | number: '1.2-2' }}</strong>
           </div>
 
           <!-- Descuento -->
@@ -231,8 +324,8 @@
 
       <!-- Botón Procesar -->
       <div class="mt-4">
-        <button type="submit" class="btn btn-success fw-bold">
-          <i class="bi bi-floppy-fill me-1"></i> Emitir y Guardar Factura
+        <button type="submit" class="btn btn-success fw-bold" [disabled]="guardandoFactura">
+          <i class="bi bi-floppy-fill me-1"></i> {{ guardandoFactura ? 'Guardando factura...' : 'Emitir y Guardar Factura' }}
         </button>
       </div>
     </form>
@@ -257,9 +350,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let f of listaFacturas" [class.row-disabled]="f.estado === 'ANULADA'">
+          <ng-container *ngFor="let f of listaFacturas">
+          <tr [class.row-disabled]="f.estado === 'ANULADA'">
             <td>
               <strong>{{ f.numeroFactura }}</strong>
+              <div *ngIf="f.servicioUrgente" class="small text-warning-dark">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Urgente
+              </div>
             </td>
             <td>{{ f.fechaEmision | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td>
@@ -282,15 +379,57 @@
               </span>
             </td>
             <td style="text-align: center">
+              <div class="d-flex justify-content-center gap-1 flex-wrap">
+              <button type="button" class="btn btn-outline-primary btn-sm"
+                (click)="alternarDetalleFactura(f.id!)" [attr.aria-expanded]="facturaDetalleId === f.id"
+                title="Consultar artículos y servicios de esta factura">
+                <i class="bi bi-eye me-1"></i> Detalle
+              </button>
               <button
+                type="button"
                 (click)="anularFactura(f.id!)"
                 *ngIf="f.estado !== 'ANULADA'"
                 class="btn btn-danger btn-sm"
               >
                 Anular
               </button>
+              </div>
             </td>
           </tr>
+          <tr *ngIf="facturaDetalleId === f.id">
+            <td colspan="6" class="p-3">
+              <h6 class="fw-bold mb-2">Detalle de {{ f.numeroFactura }}</h6>
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr><th>Código</th><th>Descripción</th><th>Precio</th><th>Cant.</th><th>Desc.</th><th>Subtotal</th></tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let item of f.detalles; let i = index">
+                      <tr>
+                        <td><strong>{{ item.codigoArticulo || item.articuloId }}</strong></td>
+                        <td>{{ item.descripcionPersonalizada }}</td>
+                        <td>${{ item.precioUnitario | number: '1.2-2' }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>{{ item.descuento || 0 }}%</td>
+                        <td><strong>${{ item.subtotal | number: '1.2-2' }}</strong></td>
+                      </tr>
+                      <tr *ngFor="let servicio of item.serviciosEspeciales" class="fila-servicio-especial">
+                        <td class="ps-4 text-muted"><i class="bi bi-arrow-return-right me-1"></i>{{ servicio.codigo }}</td>
+                        <td><small class="text-primary d-block">Servicio especial · Línea {{ i + 1 }}</small>{{ servicio.descripcion }}</td>
+                        <td>${{ servicio.precioUnitario | number: '1.2-2' }}</td>
+                        <td>{{ servicio.cantidad }}</td>
+                        <td>—</td>
+                        <td><strong>${{ servicio.subtotal | number: '1.2-2' }}</strong></td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+              <div class="text-end mt-2"><strong>Total de la factura: ${{ f.total | number: '1.2-2' }}</strong></div>
+            </td>
+          </tr>
+          </ng-container>
 
           <tr *ngIf="listaFacturas.length === 0">
             <td colspan="6" class="text-center text-muted py-4">No se han emitido facturas.</td>

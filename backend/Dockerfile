@@ -92,6 +92,8 @@ LABEL org.opencontainers.image.title="Spring Boot Backend" \
 USER 0
 
 RUN microdnf -y update && \
+    (command -v curl >/dev/null 2>&1 || microdnf -y install curl-minimal) && \
+    curl --version && \
     microdnf clean all
 
 # ----------------------------------------------------------

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PersonaService } from '../../services/persona.service';
@@ -24,6 +24,8 @@ export interface Ciudad {
 })
 export class PersonaComponent implements OnInit, AfterViewInit {
   listaPersonas: Persona[] = [];
+  personasFiltradas: Persona[] = [];
+  busquedaCedula: string = '';
   personaForm!: FormGroup;
   editandoId: number | null = null;
   ciudadesFiltradas: Ciudad[] = [];
@@ -128,19 +130,76 @@ export class PersonaComponent implements OnInit, AfterViewInit {
 
   constructor(
     private personaService: PersonaService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
   ) {
     this.inicializarFormulario();
   }
 
   ngOnInit(): void {
     this.personaService.personas$.subscribe({
-      next: (data) => (this.listaPersonas = data),
+      next: (data) => {
+        // Ordenar cada actualización del listado sin modificar el estado del servicio.
+        this.listaPersonas = [...data].sort((a, b) => this.compararDocumentos(a, b));
+        this.filtrarPersonas();
+      },
       error: (err: any) => console.error('Error en el estado local de personas:', err),
     });
 
     this.cargarPersonasDesdeBackend();
     this.escucharCambiosEstado();
+  }
+
+  // Búsqueda progresiva por los primeros dígitos de la cédula o RIF.
+  alBuscarCedula(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.busquedaCedula = input.value.replace(/\D/g, '');
+    // Normalizar también el campo visible, incluso si se pega un RIF completo.
+    input.value = this.busquedaCedula;
+    this.filtrarPersonas();
+  }
+
+  limpiarBusquedaCedula(): void {
+    this.busquedaCedula = '';
+    this.filtrarPersonas();
+  }
+
+  private filtrarPersonas(): void {
+    const prefijo = this.busquedaCedula;
+    this.personasFiltradas = prefijo
+      ? this.listaPersonas.filter(persona =>
+          (persona.cedula ?? '').replace(/\D/g, '').startsWith(prefijo)
+        )
+      : [...this.listaPersonas];
+
+    this.cdr.markForCheck();
+  }
+
+  // Conserva todos los dígitos del documento e ignora letras y separadores.
+  // Elimina ceros iniciales solo para comparar, sin cambiar el valor mostrado.
+  private numeroDocumento(documento: string): string {
+    const digitos = (documento ?? '').replace(/\D/g, '');
+    return digitos.replace(/^0+(?=\d)/, '');
+  }
+
+  private compararDocumentos(a: Persona, b: Persona): number {
+    const numeroA = this.numeroDocumento(a.cedula);
+    const numeroB = this.numeroDocumento(b.cedula);
+
+    // Los documentos sin dígitos se muestran al final.
+    if (!numeroA && numeroB) return 1;
+    if (numeroA && !numeroB) return -1;
+
+    // Comparación numérica exacta, incluso para documentos largos.
+    if (numeroA.length !== numeroB.length) {
+      return numeroA.length - numeroB.length;
+    }
+    if (numeroA !== numeroB) {
+      return numeroA < numeroB ? -1 : 1;
+    }
+
+    // Si los números son iguales, ordenar por ID, sin considerar el prefijo.
+    return a.id - b.id;
   }
 
   ngAfterViewInit(): void {

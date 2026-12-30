@@ -7,7 +7,7 @@ import { Persona } from '../models/persona.model';
   providedIn: 'root'
 })
 export class PersonaService {
-  private apiUrl = 'http://localhost:8080/api/personas';
+  private apiUrl = '/api/personas';
 
   private personasSubject = new BehaviorSubject<Persona[]>([]);
   public personas$ = this.personasSubject.asObservable();

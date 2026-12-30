@@ -1,5 +1,6 @@
 package com.tuempresa.proyecto.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -17,11 +18,14 @@ public class FacturaDTO {
 
     private PersonaDTO cliente;
 
+    @Valid
     @NotEmpty(message = "La factura debe incluir al menos un ítem")
     private List<DetalleFacturaDTO> detalles;
 
     private BigDecimal subtotal;
     private BigDecimal montoDescuentoTotal;
+    private Boolean servicioUrgente = false;
+
     private Boolean aplicaProntoPago = false;
     private Double porcentajeProntoPago = 5.0;
     private BigDecimal montoProntoPago;
@@ -55,6 +59,9 @@ public class FacturaDTO {
 
     public BigDecimal getMontoDescuentoTotal() { return montoDescuentoTotal; }
     public void setMontoDescuentoTotal(BigDecimal montoDescuentoTotal) { this.montoDescuentoTotal = montoDescuentoTotal; }
+
+    public Boolean getServicioUrgente() { return servicioUrgente; }
+    public void setServicioUrgente(Boolean servicioUrgente) { this.servicioUrgente = Boolean.TRUE.equals(servicioUrgente); }
 
     public Boolean getAplicaProntoPago() { return aplicaProntoPago; }
     public void setAplicaProntoPago(Boolean aplicaProntoPago) { this.aplicaProntoPago = aplicaProntoPago; }

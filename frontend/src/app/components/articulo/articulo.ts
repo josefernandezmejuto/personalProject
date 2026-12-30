@@ -12,7 +12,10 @@ import { ArticuloService } from '../../services/articulo.service';
   styleUrl: './articulo.css'
 })
 export class ArticuloComponent implements OnInit, AfterViewInit {
+  // Lista completa (también se utiliza para validar códigos duplicados).
   listaArticulos: Articulo[] = [];
+  articulosFiltrados: Articulo[] = [];
+  busquedaArticulo = '';
   articuloForm!: FormGroup;
   editandoId: number | null = null;
 
@@ -43,6 +46,7 @@ export class ArticuloComponent implements OnInit, AfterViewInit {
       activo: true
     });
     this.campoFocusInput?.nativeElement?.focus();
+    this.cdr.markForCheck();
   }
 
   inicializarFormulario(): void {
@@ -60,11 +64,45 @@ export class ArticuloComponent implements OnInit, AfterViewInit {
   cargarArticulos(): void {
     this.articuloService.getArticulos().subscribe({
       next: (articulos) => {
-        this.listaArticulos = articulos;
-        this.cdr.detectChanges();
+        // Orden natural por SKU: ART-2 precede a ART-10.
+        this.listaArticulos = [...articulos].sort((a, b) =>
+          a.codigo.localeCompare(b.codigo, 'es', {
+            numeric: true,
+            sensitivity: 'base'
+          })
+        );
+        this.filtrarArticulos();
       },
       error: (err: any) => console.error('❌ Error al cargar inventario:', err)
     });
+  }
+
+  // Búsqueda progresiva por código o descripción, sin distinguir tildes ni mayúsculas.
+  alBuscarArticulo(event: Event): void {
+    this.busquedaArticulo = (event.target as HTMLInputElement).value;
+    this.filtrarArticulos();
+  }
+
+  limpiarBusquedaArticulo(): void {
+    this.busquedaArticulo = '';
+    this.filtrarArticulos();
+  }
+
+  private normalizarBusqueda(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  private filtrarArticulos(): void {
+    const busqueda = this.normalizarBusqueda(this.busquedaArticulo);
+
+    this.articulosFiltrados = busqueda
+      ? this.listaArticulos.filter(art =>
+          this.normalizarBusqueda(art.codigo).includes(busqueda) ||
+          this.normalizarBusqueda(art.descripcion).includes(busqueda)
+        )
+      : [...this.listaArticulos];
+
+    this.cdr.markForCheck();
   }
 
   guardarArticulo(): void {

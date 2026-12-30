@@ -2,25 +2,30 @@ name: personalproject
 
 services:
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+  database:
+    image: docker.io/library/postgres:16-alpine
 
-    image: frontend-angular:1.0
+    environment:
+      POSTGRES_DB: tintoreria
+      POSTGRES_USER: tintoreria
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
 
-    ports:
-      - "127.0.0.1:4200:8080"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
     networks:
       - personal-network
 
+    # Esperar al servidor TCP definitivo, no al servidor temporal de initdb.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tintoreria", "-d", "tintoreria"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
     restart: unless-stopped
-
-    init: true
-
-    security_opt:
-      - no-new-privileges:true
+    stop_grace_period: 30s
 
     logging:
       driver: json-file
@@ -40,8 +45,24 @@ services:
       - "127.0.0.1:8080:8080"
 
     environment:
-      SPRING_H2_CONSOLE_ENABLED: "true"
-      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://database:5432/tintoreria
+      DB_USER: tintoreria
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+      SPRING_H2_CONSOLE_ENABLED: "false"
+      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "false"
+
+    depends_on:
+      database:
+        condition: service_healthy
+
+    # Readiness: verifica Spring Boot y acceso a PostgreSQL.
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
     networks:
       - personal-network
@@ -60,6 +81,59 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    image: frontend-angular:1.0
+
+    ports:
+      - "127.0.0.1:4200:8080"
+
+    # No iniciar hasta que las dos dependencias esten saludables.
+    depends_on:
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+    # Disponibilidad integral: HTTP del frontend + readiness del backend.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --show-error --max-time 4 http://127.0.0.1:8080/ > /dev/null &&
+          curl --fail --silent --show-error --max-time 4 http://backend:8080/actuator/health/readiness > /dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    networks:
+      - personal-network
+
+    restart: unless-stopped
+
+    init: true
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+volumes:
+  # Externo: Compose no elimina los datos al ejecutar down -v.
+  postgres_data:
+    external: true
+    name: personalproject_postgres_data
 
 
 networks:

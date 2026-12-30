@@ -26,6 +26,7 @@ public class Factura {
     private Persona cliente;
 
     @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<DetalleFactura> detalles = new ArrayList<>();
 
     @NotNull
@@ -33,6 +34,9 @@ public class Factura {
 
     @NotNull
     private BigDecimal montoDescuentoTotal = BigDecimal.ZERO;
+
+    @Column(name = "servicio_urgente", nullable = false, columnDefinition = "boolean default false")
+    private Boolean servicioUrgente = false;
 
     private Boolean aplicaProntoPago = false;
 
@@ -77,6 +81,9 @@ public class Factura {
 
     public BigDecimal getMontoDescuentoTotal() { return montoDescuentoTotal; }
     public void setMontoDescuentoTotal(BigDecimal montoDescuentoTotal) { this.montoDescuentoTotal = montoDescuentoTotal; }
+
+    public Boolean getServicioUrgente() { return servicioUrgente; }
+    public void setServicioUrgente(Boolean servicioUrgente) { this.servicioUrgente = Boolean.TRUE.equals(servicioUrgente); }
 
     public Boolean getAplicaProntoPago() { return aplicaProntoPago; }
     public void setAplicaProntoPago(Boolean aplicaProntoPago) { this.aplicaProntoPago = aplicaProntoPago; }

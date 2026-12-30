@@ -1,10 +1,16 @@
 package com.tuempresa.proyecto.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DetalleFacturaDTO {
+
+    private Long id;
+    private String codigoArticulo;
 
     @NotNull(message = "El ID del artículo es obligatorio")
     private Long articuloId;
@@ -19,7 +25,21 @@ public class DetalleFacturaDTO {
     private Double descuento;
     private BigDecimal subtotal;
 
+    @Valid
+    private List<DetalleFacturaServicioDTO> serviciosEspeciales = new ArrayList<>();
+
     public DetalleFacturaDTO() {}
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getCodigoArticulo() { return codigoArticulo; }
+    public void setCodigoArticulo(String codigoArticulo) { this.codigoArticulo = codigoArticulo; }
+
+    public List<DetalleFacturaServicioDTO> getServiciosEspeciales() { return serviciosEspeciales; }
+    public void setServiciosEspeciales(List<DetalleFacturaServicioDTO> serviciosEspeciales) {
+        this.serviciosEspeciales = serviciosEspeciales == null ? new ArrayList<>() : serviciosEspeciales;
+    }
 
     // Getters y Setters
     public Long getArticuloId() { return articuloId; }

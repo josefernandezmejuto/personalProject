@@ -272,7 +272,40 @@
 
   <!-- Sección Tabla de Registros Agrupada -->
   <div class="card-panel">
-    <h3 class="card-title mb-3">Listado de Personas</h3>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <h3 class="card-title mb-0">Listado de Personas</h3>
+
+      <!-- Búsqueda por cédula/RIF, sin importar el prefijo del documento. -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label for="busquedaCedula" class="form-label mb-0 fw-semibold">Búsqueda</label>
+        <div class="input-group" style="width: 250px; max-width: 100%">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            id="busquedaCedula"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            class="form-control"
+            placeholder="Nº de cédula o RIF"
+            [value]="busquedaCedula"
+            (input)="alBuscarCedula($event)"
+          />
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            *ngIf="busquedaCedula"
+            (click)="limpiarBusquedaCedula()"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <small class="text-muted" aria-live="polite">
+          {{ personasFiltradas.length }} de {{ listaPersonas.length }}
+        </small>
+      </div>
+    </div>
 
     <div class="table-responsive">
       <table class="table-custom">
@@ -288,7 +321,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let persona of listaPersonas" [class.row-disabled]="!persona.activo">
+          <tr *ngFor="let persona of personasFiltradas" [class.row-disabled]="!persona.activo">
             <td>{{ persona.id }}</td>
             <td>
               <strong>{{ persona.cedula }}</strong>
@@ -321,6 +354,11 @@
                   Eliminar
                 </button>
               </div>
+            </td>
+          </tr>
+          <tr *ngIf="personasFiltradas.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              {{ busquedaCedula ? 'No se encontraron personas con ese número de cédula o RIF.' : 'No hay personas registradas.' }}
             </td>
           </tr>
         </tbody>

@@ -7,7 +7,7 @@ import { Articulo } from '../models/articulo.model';
 })
 export class ArticuloService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/articulos';
+  private apiUrl = '/api/articulos';
 
   getArticulos(): Observable<Articulo[]> {
     return this.http.get<Articulo[]>(this.apiUrl);

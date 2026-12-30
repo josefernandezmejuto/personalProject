@@ -1,0 +1,7 @@
+/* Filas secundarias de servicios especiales de una prenda. */
+.table-custom .fila-servicio-especial > td {
+  background-color: rgba(13, 110, 253, 0.04);
+}
+.table-custom .fila-servicio-especial > td:first-child {
+  border-left: 3px solid #0d6efd;
+}

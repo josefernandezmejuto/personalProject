@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
+
 import { LoginComponent } from './components/login/login';
 import { DashboardComponent } from './components/dashboard/dashboard';
 import { PersonaComponent } from './components/persona/persona';
 import { ArticuloComponent } from './components/articulo/articulo';
 import { FacturaComponent } from './components/factura/factura';
+import { ServicioAdicionalComponent } from './components/servicio-adicional/servicio-adicional';
+
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -14,11 +17,12 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
-    canActivate: [authGuard], // <-- Bloquea el acceso a todo el Dashboard si no hay Token JWT
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'personas', pathMatch: 'full' },
       { path: 'personas', component: PersonaComponent },
       { path: 'inventario', component: ArticuloComponent },
+      { path: 'servicios-adicionales', component: ServicioAdicionalComponent },
       { path: 'facturas', component: FacturaComponent }
     ]
   },

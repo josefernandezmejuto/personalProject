@@ -1,3 +1,4 @@
+
 <div class="dashboard-layout">
 
   <!-- Barra Superior (Topbar) -->
@@ -22,31 +23,44 @@
     <!-- Menú Lateral (Sidebar) -->
     <nav class="sidebar" [class.abierto]="menuAbierto">
       <ul class="nav-menu">
+
         <li>
           <a routerLink="personas" routerLinkActive="active" (click)="cerrarMenuMovil()">
             <i class="bi bi-people-fill me-2"></i> Personas
           </a>
         </li>
+
         <li>
           <a routerLink="facturas" routerLinkActive="active" (click)="cerrarMenuMovil()">
             <i class="bi bi-receipt me-2"></i> Facturas
           </a>
         </li>
+
         <li>
           <a routerLink="inventario" routerLinkActive="active" (click)="cerrarMenuMovil()">
             <i class="bi bi-box-seam me-2"></i> Inventario
           </a>
         </li>
+
+        <!-- Servicios Adicionales -->
+        <li>
+          <a routerLink="servicios-adicionales" routerLinkActive="active" (click)="cerrarMenuMovil()">
+            <i class="bi bi-scissors me-2"></i> Servicios Adicionales
+          </a>
+        </li>
+
         <li>
           <a routerLink="consultas" routerLinkActive="active" (click)="cerrarMenuMovil()">
             <i class="bi bi-search me-2"></i> Consultas
           </a>
         </li>
+
         <li>
           <a routerLink="configuracion" routerLinkActive="active" (click)="cerrarMenuMovil()">
             <i class="bi bi-gear-fill me-2"></i> Configuración
           </a>
         </li>
+
       </ul>
     </nav>
 
@@ -61,3 +75,4 @@
   </div>
 
 </div>
+

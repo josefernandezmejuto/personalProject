@@ -96,9 +96,40 @@
 
   <!-- Sección Tabla de Registros Agrupada -->
   <div class="card-panel">
-    <h3 class="card-title mb-3">
-      <i class="bi bi-clipboard-data-fill me-2"></i> Inventario de Artículos
-    </h3>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <h3 class="card-title mb-0">
+        <i class="bi bi-clipboard-data-fill me-2"></i> Inventario de Artículos
+      </h3>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label for="busquedaArticulo" class="form-label mb-0 fw-semibold">Búsqueda</label>
+        <div class="input-group" style="width: 250px; max-width: 100%">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            id="busquedaArticulo"
+            type="text"
+            autocomplete="off"
+            class="form-control"
+            placeholder="Código o descripción"
+            [value]="busquedaArticulo"
+            (input)="alBuscarArticulo($event)"
+          />
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            *ngIf="busquedaArticulo"
+            (click)="limpiarBusquedaArticulo()"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <small class="text-muted" aria-live="polite">
+          {{ articulosFiltrados.length }} de {{ listaArticulos.length }}
+        </small>
+      </div>
+    </div>
 
     <div class="table-responsive">
       <table class="table-custom">
@@ -106,7 +137,6 @@
           <tr>
             <th style="width: 120px;">Código</th>
             <th>Descripción</th>
-            <th style="width: 180px;">Categoría</th>
             <th style="width: 110px;">Precio</th>
             <th style="width: 110px;">Urgente</th>
             <th style="width: 110px;">Estado</th>
@@ -114,7 +144,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let art of listaArticulos" [class.row-disabled]="!art.activo">
+          <tr *ngFor="let art of articulosFiltrados" [class.row-disabled]="!art.activo">
             <td><strong>{{ art.codigo }}</strong></td>
             <td>{{ art.descripcion }}</td>
             <td>${{ art.precioUnitario | number:'1.2-2' }}</td>
@@ -132,10 +162,12 @@
             </td>
           </tr>
 
-          <!-- Mensaje en caso de inventario vacío -->
-          <tr *ngIf="listaArticulos.length === 0">
-            <td colspan="7" class="text-center text-muted py-4">
-              No hay artículos registrados en el inventario.
+          <!-- Mensaje en caso de inventario vacío o búsqueda sin resultados. -->
+          <tr *ngIf="articulosFiltrados.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              {{ listaArticulos.length === 0
+                ? 'No hay artículos registrados en el inventario.'
+                : 'No se encontraron artículos que coincidan con la búsqueda.' }}
             </td>
           </tr>
         </tbody>

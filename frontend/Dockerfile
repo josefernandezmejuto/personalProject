@@ -70,6 +70,8 @@ RUN dnf -y update-minimal \
   --security \
   --sec-severity=Important \
   --sec-severity=Critical \
+  && (command -v curl >/dev/null 2>&1 || dnf -y install curl-minimal) \
+  && curl --version \
   && dnf clean all \
   && rm -rf /var/cache/dnf
 

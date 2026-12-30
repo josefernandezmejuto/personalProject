@@ -27,6 +27,12 @@
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
+		<!-- Actuator: salud, liveness y readiness -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- 2. Spring Data JPA (Resuelve el error de @Entity, @Table, JpaRepository) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -39,10 +45,10 @@
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 
-		<!-- 4. Base de Datos H2 en memoria -->
+		<!-- 4. PostgreSQL: persistencia principal -->
 		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 

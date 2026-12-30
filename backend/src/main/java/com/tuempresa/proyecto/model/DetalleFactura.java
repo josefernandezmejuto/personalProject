@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "factura_detalles")
@@ -40,7 +42,18 @@ public class DetalleFactura {
     @Column(nullable = false)
     private BigDecimal subtotal;
 
+    @OneToMany(mappedBy = "detalleFactura", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<DetalleFacturaServicio> serviciosEspeciales = new ArrayList<>();
+
     public DetalleFactura() {}
+
+    public void agregarServicioEspecial(DetalleFacturaServicio servicio) {
+        serviciosEspeciales.add(servicio);
+        servicio.setDetalleFactura(this);
+    }
+
+    public List<DetalleFacturaServicio> getServiciosEspeciales() { return serviciosEspeciales; }
 
     // Getters y Setters
     public Long getId() { return id; }

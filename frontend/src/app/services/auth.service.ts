@@ -8,7 +8,7 @@ import { LoginRequest, JwtResponse } from '../models/login.model';
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/auth';
+  private apiUrl = '/api/auth';
   private tokenKey = 'jwt_token';
 
   /**

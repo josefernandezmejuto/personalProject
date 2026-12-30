@@ -1,0 +1,171 @@
+<div class="articulo-container">
+
+  <!-- Tarjeta de Formulario -->
+  <div class="card-panel">
+
+    <!-- Título Formulario -->
+    <h3 class="card-title">
+      <i class="bi" [ngClass]="editandoId !== null ? 'bi-pencil-square' : 'bi-scissors'"></i>
+      {{ editandoId !== null ? 'Editar Servicio Adicional' : 'Añadir Nuevo Servicio Adicional' }}
+    </h3>
+
+    <form [formGroup]="servicioAdicionalForm" (ngSubmit)="guardarServicioAdicional()">
+
+      <!-- Primera Fila Inputs (3 Columnas) -->
+      <div class="grid-3-cols mb-2">
+
+        <!-- Código -->
+        <div>
+          <input #campoFocus type="text" formControlName="codigo" maxlength="30" class="form-control" placeholder="Código (Ej: SER-001) *">
+          <div *ngIf="servicioAdicionalForm.get('codigo')?.errors && (servicioAdicionalForm.get('codigo')?.dirty || servicioAdicionalForm.get('codigo')?.touched)" class="text-danger small mt-1">
+            <small *ngIf="servicioAdicionalForm.get('codigo')?.hasError('required')">El código es obligatorio.</small>
+            <small *ngIf="servicioAdicionalForm.get('codigo')?.hasError('pattern')">Solo letras, números y guiones.</small>
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <input type="text" formControlName="descripcion" maxlength="255" class="form-control" placeholder="Descripción del Servicio *">
+          <div *ngIf="servicioAdicionalForm.get('descripcion')?.errors && (servicioAdicionalForm.get('descripcion')?.dirty || servicioAdicionalForm.get('descripcion')?.touched)" class="text-danger small mt-1">
+            <small *ngIf="servicioAdicionalForm.get('descripcion')?.hasError('required')">La descripción es obligatoria.</small>
+            <small *ngIf="servicioAdicionalForm.get('descripcion')?.hasError('minlength')">Mínimo 3 caracteres.</small>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Segunda Fila Inputs (3 Columnas) -->
+      <div class="grid-3-cols mb-2">
+
+        <!-- Precio Unitario -->
+        <div>
+          <label class="form-label mb-1">Precio Unitario ($) *</label>
+          <input type="number" step="0.01" min="0.01" max="9999999999.99" formControlName="precioUnitario" class="form-control">
+          <div *ngIf="servicioAdicionalForm.get('precioUnitario')?.errors && (servicioAdicionalForm.get('precioUnitario')?.dirty || servicioAdicionalForm.get('precioUnitario')?.touched)" class="text-danger small mt-1">
+            <small *ngIf="servicioAdicionalForm.get('precioUnitario')?.hasError('required')">El precio es obligatorio.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUnitario')?.hasError('min')">Debe ser mayor a 0.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUnitario')?.hasError('max')">El precio supera el máximo permitido.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUnitario')?.hasError('pattern')">Utilice hasta dos decimales.</small>
+          </div>
+        </div>
+
+        <!-- Precio Urgente -->
+        <div>
+          <label class="form-label mb-1">Precio Urgente ($) *</label>
+          <input type="number" step="0.01" min="0.01" max="9999999999.99" formControlName="precioUrgente" class="form-control">
+          <div *ngIf="servicioAdicionalForm.get('precioUrgente')?.errors && (servicioAdicionalForm.get('precioUrgente')?.dirty || servicioAdicionalForm.get('precioUrgente')?.touched)" class="text-danger small mt-1">
+            <small *ngIf="servicioAdicionalForm.get('precioUrgente')?.hasError('required')">El precio urgente es obligatorio.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUrgente')?.hasError('min')">Debe ser mayor a 0.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUrgente')?.hasError('max')">El precio supera el máximo permitido.</small>
+            <small *ngIf="servicioAdicionalForm.get('precioUrgente')?.hasError('pattern')">Utilice hasta dos decimales.</small>
+          </div>
+        </div>
+
+        <!-- Columna vacía para balancear el layout en escritorio -->
+        <div></div>
+
+      </div>
+
+      <!-- Checkbox Activo -->
+      <div class="form-check mb-3 mt-3">
+        <input type="checkbox" formControlName="activo" id="activoServicioAdicionalCheck" class="form-check-input">
+        <label for="activoServicioAdicionalCheck" class="form-check-label fw-bold">¿Servicio Activo?</label>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">
+          {{ editandoId !== null ? 'Actualizar Servicio' : 'Guardar Servicio' }}
+        </button>
+        <button type="button" (click)="limpiarFormulario()" *ngIf="editandoId !== null" class="btn btn-secondary">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <hr class="my-4" />
+
+  <!-- Sección Tabla de Registros Agrupada -->
+  <div class="card-panel">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <h3 class="card-title mb-0">
+        <i class="bi bi-clipboard-data-fill me-2"></i> Catálogo de Servicios Adicionales
+      </h3>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label for="busquedaServicioAdicional" class="form-label mb-0 fw-semibold">Búsqueda</label>
+        <div class="input-group" style="width: 250px; max-width: 100%">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            id="busquedaServicioAdicional"
+            type="text"
+            autocomplete="off"
+            class="form-control"
+            placeholder="Código o descripción"
+            [value]="busquedaServicioAdicional"
+            (input)="alBuscarServicioAdicional($event)"
+          />
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            *ngIf="busquedaServicioAdicional"
+            (click)="limpiarBusquedaServicioAdicional()"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <small class="text-muted" aria-live="polite">
+          {{ serviciosAdicionalesFiltrados.length }} de {{ listaServiciosAdicionales.length }}
+        </small>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th style="width: 120px;">Código</th>
+            <th>Descripción</th>
+            <th style="width: 110px;">Precio</th>
+            <th style="width: 110px;">Urgente</th>
+            <th style="width: 110px;">Estado</th>
+            <th style="width: 150px; text-align: center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let servicio of serviciosAdicionalesFiltrados" [class.row-disabled]="!servicio.activo">
+            <td><strong>{{ servicio.codigo }}</strong></td>
+            <td>{{ servicio.descripcion }}</td>
+            <td>${{ servicio.precioUnitario | number:'1.2-2' }}</td>
+            <td>${{ servicio.precioUrgente | number:'1.2-2' }}</td>
+            <td>
+              <span class="badge" [ngClass]="servicio.activo ? 'badge-success' : 'badge-danger'">
+                {{ servicio.activo ? 'Disponible' : 'Inactivo' }}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              <div class="d-flex justify-content-center gap-1">
+                <button (click)="prepararEditar(servicio)" class="btn btn-primary btn-sm">Editar</button>
+                <button (click)="eliminarServicioAdicional(servicio.id!)" class="btn btn-danger btn-sm" [disabled]="!servicio.activo">Borrar</button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Mensaje en caso de catálogo vacío o búsqueda sin resultados. -->
+          <tr *ngIf="serviciosAdicionalesFiltrados.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              {{ listaServiciosAdicionales.length === 0
+                ? 'No hay servicios adicionales registrados en el catálogo.'
+                : 'No se encontraron servicios que coincidan con la búsqueda.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
