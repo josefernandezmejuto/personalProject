@@ -10,3 +10,9 @@
 9 verbose logfile /opt/app-root/src/.npm/_logs/2026-12-29T21_20_02_229Z-debug-0.log
 10 silly logfile start cleaning logs, removing 1 files
 11 silly logfile done cleaning log files
+12 verbose cwd /opt/app-root/src
+13 verbose os Linux 6.12.0-284.el10.x86_64
+14 verbose node v22.24.0
+15 verbose npm  v10.9.9
+16 verbose exit 143
+17 verbose code 143

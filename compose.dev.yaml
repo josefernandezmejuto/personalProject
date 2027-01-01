@@ -101,10 +101,9 @@ services:
       CHOKIDAR_USEPOLLING: "true"
 
     command: >
-      sh -c "
-        npm ci &&
-        npm start -- --host 0.0.0.0 --poll 1000
-      "
+      bash -c "npm ci &&
+      npm start -- --host 0.0.0.0 --poll 1000
+      --hmr=false --live-reload=false"
 
     # No iniciar hasta que las dos dependencias esten saludables.
     depends_on:

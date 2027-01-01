@@ -14,10 +14,17 @@ export class DashboardComponent {
   // Controla si el menú lateral se muestra en móviles
   menuAbierto = false;
 
+  // Mantiene expandido el menú de escritorio de forma manual
+  menuFijado = false;
+
   constructor(private router: Router) {}
 
   toggleMenu(): void {
     this.menuAbierto = !this.menuAbierto;
+  }
+
+  toggleMenuFijado(): void {
+    this.menuFijado = !this.menuFijado;
   }
 
   cerrarMenuMovil(): void {

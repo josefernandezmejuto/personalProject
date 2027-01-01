@@ -19,7 +19,8 @@ public class CorsConfig {
         config.setAllowedOriginPatterns(List.of(
             "http://localhost:4200",
             "http://127.0.0.1:4200",
-            "http://192.168.0.16:4200"
+            "http://192.168.0.16:4200",
+            "https://tintoreria.mejuto.party"
         ));
         
         config.setAllowedHeaders(List.of("*"));

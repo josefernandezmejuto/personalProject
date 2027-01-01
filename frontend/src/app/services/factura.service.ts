@@ -8,7 +8,7 @@ import { Factura } from '../models/factura.model';
 })
 export class FacturaService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/facturas';
+  private apiUrl = '/api/facturas';
 
   private facturasSubject = new BehaviorSubject<Factura[]>([]);
   public facturas$ = this.facturasSubject.asObservable();

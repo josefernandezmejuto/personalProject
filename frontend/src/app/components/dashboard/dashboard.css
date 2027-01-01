@@ -1,5 +1,7 @@
 /* Estructura Base */
 .dashboard-layout {
+  --sidebar-ancho: 240px;
+  --sidebar-contraido: 64px;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -15,6 +17,7 @@
   color: white;
   padding: 10px 20px;
   height: 60px;
+  flex-shrink: 0;
   box-sizing: border-box;
 }
 
@@ -24,7 +27,17 @@
   color: white;
   font-size: 24px;
   cursor: pointer;
-  display: none; /* Escondido en PC */
+  display: none;
+}
+
+.hamburger-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.desktop-menu-btn[aria-pressed="true"] {
+  background-color: #334155;
+  border-radius: 4px;
 }
 
 .logo {
@@ -45,16 +58,25 @@
 .main-container {
   display: flex;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
   position: relative;
 }
 
-/* Menú Lateral (Desktop por defecto) */
+/* Menú Lateral */
 .sidebar {
-  width: 240px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 99;
+  width: var(--sidebar-ancho);
   background-color: #0f172a;
   color: #94a3b8;
-  transition: all 0.3s ease;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width 0.25s ease, left 0.25s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
 }
 
 .sidebar ul {
@@ -64,49 +86,117 @@
 }
 
 .sidebar a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 15px 20px;
   color: #cbd5e1;
   text-decoration: none;
   border-left: 4px solid transparent;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.sidebar a:hover, .sidebar a.active {
+.sidebar a i {
+  flex: 0 0 16px;
+  width: 16px;
+  text-align: center;
+}
+
+.sidebar .menu-label {
+  flex: 0 0 auto;
+  transition: opacity 0.2s ease;
+}
+
+.sidebar a:hover, .sidebar a.active, .sidebar a:focus-visible {
   background-color: #1e293b;
   color: white;
   border-left-color: #3b82f6;
 }
 
+.sidebar a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
 /* Área de contenido de las pantallas */
 .content {
   flex: 1;
+  min-width: 0;
   padding: 20px;
   overflow-y: auto;
   background-color: #f8fafc;
 }
 
 /* =======================================================
-   RESPONSIVE: DISPOSITIVOS MÓVILES (Celulares y Tablets)
+   ESCRITORIO: MENÚ AUTOEXPANDIBLE
    ======================================================= */
-@media (max-width: 768px) {
-  .hamburger-btn {
-    display: block; /* Aparece el botón de hamburguesa */
+@media (width > 768px) {
+  .desktop-menu-btn {
+    display: block;
+  }
+
+  /* El contenido reserva siempre el ancho del menú contraído. */
+  .content {
+    margin-left: var(--sidebar-contraido);
   }
 
   .sidebar {
-    position: absolute;
-    left: -240px; /* Escondido fuera de la pantalla a la izquierda */
-    top: 0;
-    bottom: 0;
-    z-index: 99;
+    width: var(--sidebar-contraido);
+  }
+
+  .sidebar .menu-label {
+    opacity: 0;
+  }
+
+  /* Expansión manual o al navegar con el teclado. */
+  .sidebar.fijado, .sidebar:has(a:focus-visible) {
+    width: var(--sidebar-ancho);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+  }
+
+  .sidebar.fijado .menu-label, .sidebar:has(a:focus-visible) .menu-label {
+    opacity: 1;
+  }
+
+  .overlay {
+    display: none;
+  }
+}
+
+/* El mouse expande el menú sin desplazar el área de trabajo. */
+@media (width > 768px) and (hover: hover) and (pointer: fine) {
+  .sidebar:hover {
+    width: var(--sidebar-ancho);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+  }
+
+  .sidebar:hover .menu-label {
+    opacity: 1;
+  }
+}
+
+/* =======================================================
+   RESPONSIVE: DISPOSITIVOS MÓVILES (Celulares y Tablets)
+   ======================================================= */
+@media (max-width: 768px) {
+  .hamburger-btn:not(.desktop-menu-btn) {
+    display: block;
+  }
+
+  .sidebar {
+    left: calc(-1 * var(--sidebar-ancho));
+    visibility: hidden;
     box-shadow: 2px 0px 10px rgba(0,0,0,0.3);
+    transition: left 0.25s ease, visibility 0s linear 0.25s;
   }
 
   /* Cuando tiene la clase .abierto se desliza hacia adentro */
   .sidebar.abierto {
     left: 0;
+    visibility: visible;
+    transition: left 0.25s ease, visibility 0s;
   }
 
   /* Capa oscura detrás del menú */
@@ -118,5 +208,12 @@
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 98;
+  }
+}
+
+/* Respeta las preferencias de accesibilidad del sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar a, .sidebar .menu-label {
+    transition: none;
   }
 }
